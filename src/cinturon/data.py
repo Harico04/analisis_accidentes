@@ -76,8 +76,8 @@ def extract(zip_path: Path, years: list[int]) -> pd.DataFrame:
                 )
         if DICT_MEMBER in names:
             out = zip_path.parent / Path(DICT_MEMBER).name
-            # El diccionario viene en latin-1; se guarda en UTF-8 para consulta.
-            out.write_text(zf.read(DICT_MEMBER).decode("latin-1"), encoding="utf-8")
+            # El diccionario viene en UTF-8 (posible BOM); se guarda en UTF-8 sin BOM.
+            out.write_text(zf.read(DICT_MEMBER).decode("utf-8-sig"), encoding="utf-8")
     log.info("Leídos %d años", len(frames))
     return pd.concat(frames, ignore_index=True)
 

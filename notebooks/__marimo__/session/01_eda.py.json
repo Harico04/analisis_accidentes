@@ -1,0 +1,268 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.26.0",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "9ec776872c94c6c7f6d273f687967ecf",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "0646a79488130325b616cdc487fad75c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "2d01de38e4a636f649337be82ac22be1",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "178a24fc8f42320a60872a1b270c3448",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "623dc230958901dfd11229237d74cc37",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "47b261c06b286d3bbfe1bd8ee232f8b5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "9797ff1ec00e1de1bdff8dee9d70efbc",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "d782fb6893ba8224090645066ee32e87",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "3d324fa7a2902fa3fd077ed2e36d8d5b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "6cd572c5b8dd757a8f408883f75e5f28",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "a09c204bbea3102f4877a76901a526f4",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "90bb0e64f5de8cd239017ed449e5b82b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "86aff74b1468468ce0a42404407d2170",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "4cec370095ca668f03edee4f27691e97",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "b55803c14ef5624afc8c4832ee575cc9",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "00cb9f9135a1650450ec6f92dee9582d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "f1b805629201182c0cd55671df59ef46",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "be7dbad73c98dfea4c1fc948fa56d8fa",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "b08dac51160eb8f35d82c6fb90e39f6b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "7a38e513a1ffdd1c54e6b6792016ffce",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "fe675f5d88e99c71a7368939fee21a2e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "65614c0e3fe2f0c4e7451bedc2da3f33",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "88633df55cfab50c9b1ba830fbf8381b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "16a877f198e887bd3c72763bf12debab",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "d0f775762e0ac1c0bfa75072ed00befd",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "aLJB",
+      "code_hash": "24170c4cbd6302f8498caabfeee07a5a",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "nHfw",
+      "code_hash": "b87d84197582a798054f02ba416adc1b",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "xXTn",
+      "code_hash": "39ea6cafa8c74d578f7e14a396ea9c79",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "AjVT",
+      "code_hash": "949f7ee3b9afbf4c2bbf51c95c39835f",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "pHFh",
+      "code_hash": "76e6c0f8bd6d9b96a8403471300bd4c7",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "NCOB",
+      "code_hash": "0739cefc4486b0b5cde8948f7173e3f8",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "aqbW",
+      "code_hash": "c61319d45411002cb6739967b454cb87",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TRpd",
+      "code_hash": "b4ff4c2d0c240f7c0ebe15ebeba36bd4",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TXez",
+      "code_hash": "aef749f40d0186a69af104a9fe3efd19",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dNNg",
+      "code_hash": "25c10e94185ec6c35c304e943e218f07",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "yCnT",
+      "code_hash": "91db2618a612882fa5eddb5425a8fcff",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "wlCL",
+      "code_hash": "e99945875a5d7b10a154ac297b813f5e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "kqZH",
+      "code_hash": "a1f11a91955add713ff9f89400011190",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "wAgl",
+      "code_hash": "5a4d0b2bc0ea00c18fad7e41a16ee687",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "rEll",
+      "code_hash": "f4c85d2e08bb2772cbe3c214d73f405c",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "dGlV",
+      "code_hash": "9f9c42e104f3f93d4a0bbdc59a4d6cc1",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "SdmI",
+      "code_hash": "955278ec1aef191c368c876b010de445",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"8-conclusiones-para-el-modelado\">8. Conclusiones para el modelado</h2>\n<span class=\"paragraph\"><strong>Poblaci\u00f3n.</strong> Accidentes sin motocicleta ni bicicleta: 273,523 registros (79 %). Con motocicleta,\nel conductor se lesiona en 40 % de los casos; mezclar ambas poblaciones confunde el efecto del\ncintur\u00f3n.</span>\n<span class=\"paragraph\"><strong>Objetivo.</strong> <code>lesion_conductor</code> (5.8 % en la poblaci\u00f3n auto) como objetivo principal;\n<code>muerte_conductor</code> (0.37 %, 1,020 casos) como an\u00e1lisis secundario. Es un problema desbalanceado:\nevaluar con PR-AUC, calibraci\u00f3n y validaci\u00f3n estratificada, no con accuracy.</span>\n<span class=\"paragraph\"><strong>Factores con mayor asociaci\u00f3n (univariada, poblaci\u00f3n auto):</strong></span>\n<table>\n<thead>\n<tr>\n<th>Factor</th>\n<th>Hallazgo</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Tipo de accidente</td>\n<td>Volcadura 28 % lesi\u00f3n / 4.1 % muerte; salida del camino 13 % / 1.6 %; colisi\u00f3n entre veh\u00edculos solo 4.7 % / 0.18 %</td>\n</tr>\n<tr>\n<td>Zona</td>\n<td>Carreteras y caminos suburbanos 13\u201318 % / 1.9\u20133.1 %, frente a 4.7 % / 0.17 % en intersecciones urbanas</td>\n</tr>\n<tr>\n<td>N\u00famero de veh\u00edculos</td>\n<td>Accidente de un solo veh\u00edculo 10 % / 1.1 % vs 4.5 % / 0.18 % con dos</td>\n</tr>\n<tr>\n<td>Alcohol</td>\n<td>Aliento alcoh\u00f3lico \"S\u00ed\" 13 % lesi\u00f3n vs 4.8 % \"No\"</td>\n</tr>\n<tr>\n<td>Hora</td>\n<td>Madrugada (0\u20135 h) 9.8 % / 0.84 %, el doble que por la tarde</td>\n</tr>\n<tr>\n<td>Entidad</td>\n<td>Muy alta asociaci\u00f3n, pero en buena parte refleja diferencias de registro</td>\n</tr>\n<tr>\n<td>Cintur\u00f3n, sexo, edad, superficie</td>\n<td>Asociaci\u00f3n d\u00e9bil a nivel univariado</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><strong>Precauciones (posible fuga o causalidad inversa):</strong></span>\n<ul>\n<li><code>ALIENTO = \"Se ignora\"</code> tiene <strong>mayor</strong> mortalidad (0.80 %) que \"S\u00ed\" (0.69 %): probablemente\n  porque a un conductor muerto o herido grave no se le hace la prueba. En ese caso el valor de\n  la variable es en parte <strong>consecuencia</strong> del desenlace. Igual puede pasar con <code>CINTURON</code>.\n  Hay que discutirlo y hacer un an\u00e1lisis de sensibilidad sin \"Se ignora\".</li>\n<li><code>CINTURON</code>, <code>SEXO</code>, <code>ID_EDAD</code> y <code>ALIENTO</code> describen al conductor <em>presunto responsable</em>, no\n  necesariamente al lesionado.</li>\n<li>\"Se ignora\" en <code>CINTURON</code> (75 % en la poblaci\u00f3n auto) depende de la entidad (32 %\u201396 %): se\n  mantiene como categor\u00eda y se controla por entidad.</li>\n</ul>\n<span class=\"paragraph\"><strong>Variables propuestas:</strong> <code>TIPACCID</code>, <code>zona</code> (URBANA/SUBURBANA), <code>n_vehiculos</code>, indicadores por\ntipo de veh\u00edculo, <code>CAUSAACCI</code>, <code>CAPAROD</code>, <code>SEXO</code>, <code>ALIENTO</code>, <code>CINTURON</code>, edad (+ indicador de\nfaltante), <code>franja_horaria</code>/hora, fin de semana, mes y entidad.\nExcluir: columnas de v\u00edctimas, <code>CLASACC</code>, <code>ESTATUS</code>/<code>ANIO</code>/<code>COBERTURA</code> (constantes) y <code>ID_MINUTO</code>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
