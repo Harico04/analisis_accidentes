@@ -57,7 +57,7 @@ Prerequisites: git, and Docker with Compose v2.
 
 ```bash
 git clone <repository-url>
-cd analisis_cinturon
+cd analisis_accidentes
 docker compose up --build
 ```
 
