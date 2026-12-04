@@ -1,5 +1,7 @@
 # Driver injury and death in car accidents (INEGI ATUS 2023)
 
+**Medium article:** _link pending publication_
+
 ## Project overview
 
 **Question.** Which factors are associated with the driver being injured or killed in a car
@@ -49,14 +51,15 @@ ROC-AUC 0.80 (gradient boosting). Death: PR-AUC 0.07 against a 0.0037 base rate,
 | 8. Packaging | Docker images with the pinned model version built in. The build fails if an artifact file doesn't match its checksum, or if INEGI's data differs from the data the version was trained on | `Dockerfile`, `compose.yaml` |
 | 9. Serving | REST API (FastAPI) for predictions, model metadata and factor tables; interactive dashboard (Dash + Plotly) with a year selector | `src/cinturon/api.py`, `src/cinturon/tablero/` |
 | 10. Reproducibility | Locked dependencies (`uv.lock`), fixed seed, data fingerprints, `git clone` + `docker compose up --build` | whole repository |
-| 11. Testing | Unit tests for leakage, statistics, API, publishing and data verification | `tests/` |
+| 11. Testing | Unit tests for leakage, statistics, API, monitoring, publishing and data verification | `tests/` |
+| 12. Monitoring | Every prediction is appended to a JSON-lines log (inputs, probabilities, model version, latency, origin). `GET /monitoreo` compares the mean served probability with the test set's, per origin, and raises an alert past a relative deviation threshold once there are enough predictions (`n_minimo_alerta`). At build time, the data-hash check detects changes in INEGI's source data | `src/cinturon/monitoreo.py`, `src/cinturon/api.py`, `config.yaml` (`monitoreo`) |
 
 ## Quick start (Docker)
 
 Prerequisites: git, and Docker with Compose v2.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Harico04/analisis_accidentes.git
 cd analisis_accidentes
 docker compose up --build
 ```
@@ -90,33 +93,9 @@ the years `v1` was trained on (2023) are unchanged. Stop with `docker compose do
 - `GET /factores?objetivo=lesion_conductor|muerte_conductor`: odds ratios (models A and B) and the
   seatbelt sensitivity table
 - `POST /predict`, `POST /predict/lote`: probability of driver injury and death for one or many
-  accidents
-
-## Dashboard
-
-Five tabs. A filter row (year, outcome, state, zone, driver's sex) drives the descriptive charts:
-
-- **Panorama**: headline rates with 95 % confidence intervals, rate by accident type, a choropleth
-  of Mexico by state (rate, or share of unknown seatbelt) with a ranked dot plot beside it. Clicking
-  a state on the map filters the whole dashboard.
-- **Factores**: first, **crude vs adjusted**. The crude odds ratio of each factor is shown next to
-  the one adjusted by model A (logistic regression, 2023), which holds every other factor and the
-  state fixed. A "¿Qué pesa por sí solo?" chart ranks the factors with the clearest adjusted effect.
-  Below that: breath test (alcohol), driver age by sex, seatbelt, alcohol × seatbelt, number of
-  vehicles, hour × weekday, vehicle types.
-- **Cinturón y datos faltantes**: why the seatbelt effect is hard to measure. Shows the share of
-  "Se ignora" by state and by outcome, the seatbelt odds ratio for the selected year (crude,
-  Mantel-Haenszel, per well-recording state) and the sensitivity analysis of the published model.
-- **Tendencias**: 2015–2023 rates (national vs. the selected states, by accident type, seatbelt,
-  alcohol and age group) and the share of unrecorded seatbelt per year.
-- **Simulador**: describe an accident and get the probability that the driver is injured or killed,
-  compared with the national average. Every change sends the scenario and its variants in one request
-  to the API's `POST /predict/lote` (`CINTURON_API_URL`, set to `http://api:8000` in `compose.yaml`).
-  If the API doesn't answer it falls back to local inference with the same model files, and a status
-  line under the result says which one was used. A "what if" chart changes one factor at a time (seatbelt, alcohol, time of day, age, zone).
-  At the bottom, how well the model predicts: test metrics (PR-AUC against the base rate, ROC-AUC,
-  Brier) and permutation importance of the published 2023 version, which don't change with the year.
-
-Rates are crude (they don't adjust for other factors) and every chart has a "Ver tabla" table view.
-The years are descriptive only: the models stay trained on `data.years` (2023).
+  accidents. The optional `X-Origen` header labels who is asking (the dashboard sends `simulador`)
+- `GET /monitoreo`: predictions served so far, grouped by origin. For each one it gives the mean
+  predicted probability against the test set's mean and base rate, an `alerta` flag, p50/p95 latency,
+  and the share of unknown seatbelt and breath test. The log lives in the `monitoreo` volume
+  (`/app/monitoreo/predicciones.jsonl`)
 

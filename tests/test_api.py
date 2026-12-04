@@ -26,6 +26,7 @@ def cliente(tmp_path_factory, request):
     entrenar(cfg, datos_sinteticos(n=4000, seed=1))
     api.ESTADO.clear()
     api.ESTADO.update(api.cargar(cfg.models_dir, cfg.reports_dir))
+    api.ESTADO.update(monitoreo_dir=raiz / "monitoreo", umbral_desvio=0.5)
     yield TestClient(api.app)  # sin `with`: no corre el lifespan, se usa el estado de arriba
     api.ESTADO.clear()
 
@@ -80,3 +81,55 @@ def test_sin_modelos_503(tmp_path):
 def test_ejemplo_del_esquema_valido():
     ejemplo = api.Accidente.model_config["json_schema_extra"]["examples"][0]
     assert api.Accidente(**ejemplo)
+
+
+def test_monitoreo_registra_por_origen(cliente):
+    antes = cliente.get("/monitoreo").json()["por_origen"]
+    n_api = antes.get("api", {}).get("n", 0)
+    n_sim = antes.get("simulador", {}).get("n", 0)
+    assert cliente.post("/predict", json=EJEMPLO).status_code == 200
+    r = cliente.post("/predict/lote", json=[EJEMPLO, EJEMPLO], headers={"X-Origen": "simulador"})
+    assert r.status_code == 200
+    m = cliente.get("/monitoreo").json()
+    assert m["por_origen"]["api"]["n"] == n_api + 1
+    assert m["por_origen"]["simulador"]["n"] == n_sim + 2
+    lesion = m["por_origen"]["api"]["lesion_conductor"]
+    assert {"media_servida", "media_prueba", "tasa_base_prueba", "alerta"} <= set(lesion)
+    assert m["por_origen"]["api"]["proporcion_se_ignora"]["CINTURON"] == 0
+
+
+def test_monitoreo_origen_invalido(cliente):
+    r = cliente.post("/predict", json=EJEMPLO, headers={"X-Origen": "no valido!"})
+    assert r.status_code == 422
+
+
+def test_monitoreo_sin_registros(tmp_path):
+    from cinturon import monitoreo
+
+    assert monitoreo.leer(tmp_path) == []
+    assert monitoreo.resumen([], {}, 0.5)["n_total"] == 0
+
+
+def test_monitoreo_alerta_por_desvio():
+    from cinturon import monitoreo
+
+    base = {"ts": "2026-01-01T00:00:00+00:00", "origen": "api", "latencia_ms": 1.0,
+            "CINTURON": "Se ignora", "ALIENTO": "No", "p_muerte": 0.004}
+    ref = {"lesion_conductor": {"prob_media": 0.06, "tasa_base": 0.058},
+           "muerte_conductor": {"prob_media": 0.004, "tasa_base": 0.0037}}
+    res = monitoreo.resumen([base | {"p_lesion": 0.30}] * 3, ref, 0.5, 3)["por_origen"]["api"]
+    assert res["lesion_conductor"]["alerta"] and not res["muerte_conductor"]["alerta"]
+    pocos = monitoreo.resumen([base | {"p_lesion": 0.30}] * 2, ref, 0.5, 3)["por_origen"]["api"]
+    assert not pocos["lesion_conductor"]["alerta"]  # muestra demasiado chica para alertar
+    assert res["proporcion_se_ignora"] == {"CINTURON": 1.0, "ALIENTO": 0.0}
+
+
+def test_monitoreo_falla_de_escritura_no_rompe_prediccion(cliente, tmp_path):
+    bloqueado = tmp_path / "archivo"
+    bloqueado.write_text("no es carpeta")
+    guardado = api.ESTADO["monitoreo_dir"]
+    api.ESTADO["monitoreo_dir"] = bloqueado / "sub"
+    try:
+        assert cliente.post("/predict", json=EJEMPLO).status_code == 200
+    finally:
+        api.ESTADO["monitoreo_dir"] = guardado

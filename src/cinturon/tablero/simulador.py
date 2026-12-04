@@ -146,6 +146,7 @@ def _predecir_api(url: str, accidentes: list[api.Accidente]) -> pd.DataFrame:
     r = _SESION.post(
         f"{url}/predict/lote",
         json=[a.model_dump(mode="json") for a in accidentes],
+        headers={"X-Origen": "simulador"},  # el monitoreo de la API lo separa del tráfico real
         timeout=TIMEOUT,
     )
     r.raise_for_status()

@@ -7,15 +7,17 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 from typing import Literal
 
 import joblib
 import pandas as pd
 import sklearn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
+from cinturon import monitoreo
 from cinturon.config import load_config
 from cinturon.features import ENTIDADES, OBJETIVOS, VEHICULOS, derivar, matriz
 
@@ -124,6 +126,8 @@ def cargar(models_dir, reports_dir) -> dict:
 async def lifespan(app: FastAPI):
     cfg = load_config()
     ESTADO.update(cargar(cfg.models_dir, cfg.reports_dir))
+    ESTADO.update(monitoreo_dir=cfg.monitoreo_dir, umbral_desvio=cfg.umbral_desvio,
+                  n_minimo_alerta=cfg.n_minimo_alerta)
     yield
     ESTADO.clear()
 
@@ -181,26 +185,55 @@ def factores(objetivo: Literal["lesion_conductor", "muerte_conductor"] = "lesion
     }
 
 
-def _predecir(accidentes: list[Accidente]) -> list[Prediccion]:
+def _predecir(accidentes: list[Accidente], origen: str = "api") -> list[Prediccion]:
     modelos = _requiere_modelos()
+    t0 = time.perf_counter()
     df = a_dataframe(accidentes)
     p = {y: modelos[y].predict_proba(matriz(df, y))[:, 1] for y in OBJETIVOS}
     nombres = ESTADO["manifest"]["servidos"]
+    monitoreo.registrar(
+        ESTADO.get("monitoreo_dir"), [a.model_dump() for a in accidentes],
+        p["lesion_conductor"], p["muerte_conductor"],
+        version=ESTADO["manifest"].get("version"), origen=origen,
+        latencia_ms=(time.perf_counter() - t0) * 1000,
+    )
     return [
         Prediccion(p_lesion=float(pl), p_muerte=float(pm), modelos=nombres)
         for pl, pm in zip(p["lesion_conductor"], p["muerte_conductor"])
     ]
 
 
+OrigenHeader = Header(
+    "api", alias="X-Origen", max_length=40, pattern=r"^[\w-]+$",
+    description="Quién pide la predicción (p. ej. 'simulador'); el monitoreo resume por origen",
+)
+
+
 @app.post("/predict")
-def predict(accidente: Accidente) -> Prediccion:
-    return _predecir([accidente])[0]
+def predict(accidente: Accidente, origen: str = OrigenHeader) -> Prediccion:
+    return _predecir([accidente], origen)[0]
 
 
 @app.post("/predict/lote")
-def predict_lote(accidentes: list[Accidente]) -> list[Prediccion]:
+def predict_lote(accidentes: list[Accidente], origen: str = OrigenHeader) -> list[Prediccion]:
     if len(accidentes) > MAX_LOTE:
         raise HTTPException(413, f"Máximo {MAX_LOTE} accidentes por solicitud")
     if not accidentes:
         return []
-    return _predecir(accidentes)
+    return _predecir(accidentes, origen)
+
+
+@app.get("/monitoreo")
+def monitorear() -> dict:
+    """Predicciones servidas por origen, comparadas con la probabilidad media de prueba."""
+    _requiere_modelos()
+    metricas_path = ESTADO["reports_dir"] / "metricas.json"
+    metricas = json.loads(metricas_path.read_text()) if metricas_path.exists() else {}
+    referencia = {y: metricas.get(nombre) for y, nombre in ESTADO["manifest"]["servidos"].items()}
+    return {
+        "version": ESTADO["manifest"].get("version"),
+        **monitoreo.resumen(
+            monitoreo.leer(ESTADO.get("monitoreo_dir")), referencia,
+            ESTADO.get("umbral_desvio", 0.5), ESTADO.get("n_minimo_alerta", 100),
+        ),
+    }

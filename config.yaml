@@ -20,6 +20,14 @@ tablero:
   years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
   dir: data/tablero
 
+# Monitoreo de la API: bitácora JSONL de predicciones y alerta si la probabilidad media servida se
+# aleja de la del conjunto de prueba más de umbral_desvio (desviación relativa), con al menos
+# n_minimo_alerta predicciones de ese origen.
+monitoreo:
+  dir: monitoreo
+  umbral_desvio: 0.5
+  n_minimo_alerta: 100
+
 paths:
   models_dir: models
   reports_dir: reports

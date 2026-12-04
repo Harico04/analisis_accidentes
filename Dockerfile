@@ -29,8 +29,8 @@ RUN uv sync --frozen --no-dev --no-editable
 
 # Usuario sin privilegios; es dueño de las carpetas donde se escribe.
 RUN useradd --system --uid 1000 --create-home app \
-    && mkdir -p data models reports \
-    && chown app:app data models reports
+    && mkdir -p data models reports monitoreo \
+    && chown app:app data models reports monitoreo
 USER app
 
 # --- Trabajo de entrenamiento (opcional, perfil "train" en compose.yaml) -------------------------

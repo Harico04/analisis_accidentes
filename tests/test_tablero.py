@@ -275,9 +275,10 @@ class _SesionPrueba:
         self.peticiones.append(f"GET {url}")
         return self.cliente.get(url)
 
-    def post(self, url, json=None, timeout=None):
+    def post(self, url, json=None, headers=None, timeout=None):
         self.peticiones.append(f"POST {url}")
-        return self.cliente.post(url, json=json)
+        self.headers = headers
+        return self.cliente.post(url, json=json, headers=headers)
 
 
 @pytest.fixture
@@ -302,6 +303,7 @@ def test_simulador_usa_la_api(api_en_proceso):
     var = sim.variantes(form)
     assert var.attrs["fuente"] == "API"
     assert api_en_proceso.peticiones == ["POST http://api-prueba/predict/lote"]  # una sola petición
+    assert api_en_proceso.headers == {"X-Origen": "simulador"}  # el monitoreo lo separa
     local = sim._predecir_local([sim.escenario(form)]).iloc[0]
     assert var["p_lesion"].iloc[0] == pytest.approx(local["p_lesion"])
     assert var["p_muerte"].iloc[0] == pytest.approx(local["p_muerte"])

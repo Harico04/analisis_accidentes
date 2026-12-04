@@ -21,6 +21,9 @@ services:
     image: cinturon-api:${MODELO_VERSION:-v1}
     ports:
       - "8000:8000"
+    volumes:
+      # Bitácora de predicciones (GET /monitoreo); sobrevive a reinicios del contenedor.
+      - monitoreo:/app/monitoreo
     restart: unless-stopped
 
   dashboard:
@@ -61,3 +64,4 @@ volumes:
   datos:
   modelos:
   reportes:
+  monitoreo:
