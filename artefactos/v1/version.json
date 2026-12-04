@@ -1,8 +1,8 @@
 {
   "version": "v1",
-  "publicado": "2026-12-04T01:53:50+00:00",
+  "publicado": "2026-12-04T02:17:14+00:00",
   "entrenado": "2026-12-04T00:46:43+00:00",
-  "git_commit": "1e8b05dd88d732f61e9c06f56342267fe9b21f57",
+  "git_commit": "d5f293deafd7203524e202dd2923ef4b135e8ad8",
   "git_cambios_sin_commit": true,
   "datos": {
     "fuente": "https://www.inegi.org.mx/contenidos/programas/accidentes/datosabiertos/atus_anual_csv.zip",
