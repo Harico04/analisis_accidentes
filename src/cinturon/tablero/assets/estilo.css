@@ -1,0 +1,134 @@
+/* Dashboard ATUS: un solo tema sobrio (café, gris y blanco). Las variables viven en :root porque
+   los menús de Dash 4 se dibujan fuera de .raiz. */
+:root {
+  --plano: #d9d5cf;
+  --superficie: #fbfaf7;
+  --tinta: #2e2a26;
+  --tinta2: #6f675e;
+  --borde: rgba(46, 42, 38, 0.10);
+  --acento: #7a5c45;
+  --acento-suave: #ece4d9;
+  --aviso: #ece4d7;
+  --aviso-borde: #9c7a5b;
+  color-scheme: light;
+  /* Variables de los componentes de Dash 4 */
+  --Dash-Fill-Inverse-Strong: var(--superficie);
+  --Dash-Fill-Interactive-Strong: var(--acento);
+  --Dash-Fill-Interactive-Weak: var(--acento-suave);
+  --Dash-Text-Strong: var(--tinta);
+  --Dash-Text-Primary: var(--tinta);
+  --Dash-Text-Weak: var(--tinta2);
+  --Dash-Stroke-Strong: var(--tinta2);
+  --Dash-Stroke-Weak: var(--borde);
+  --Dash-Shading-Weak: var(--acento-suave);
+  --Dash-Shading-Strong: var(--acento-suave);
+}
+.raiz {
+  min-height: 100vh;
+  background: var(--plano);
+  color: var(--tinta);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+body { margin: 0; }
+
+.pagina { max-width: 1440px; margin: 0 auto; padding: 24px 28px 40px; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  flex-wrap: wrap; margin-bottom: 18px; }
+.cabecera h1 { font-size: 26px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+.subtitulo { color: var(--tinta2); font-size: 13px; margin: 0 0 8px; line-height: 1.45; }
+.resumen { color: var(--tinta2); font-size: 13px; margin: 0; font-variant-numeric: tabular-nums; }
+
+/* --- Filtros ----------------------------------------------------------------------------- */
+.filtros { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 14px 18px;
+  align-items: flex-end; padding: 12px 16px; margin: 0 -16px 16px; background: var(--plano);
+  border-bottom: 1px solid var(--borde); }
+.filtro { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+.filtro.corto { min-width: 110px; }
+.filtro.ancho { min-width: 280px; flex: 1; max-width: 460px; }
+.filtro label { font-size: 12px; color: var(--tinta2); font-weight: 600; }
+
+.segmentado { display: inline-flex; border: 1px solid var(--borde); border-radius: 8px;
+  overflow: hidden; background: var(--superficie); }
+.segmentado label { display: inline-flex; align-items: center; padding: 7px 12px; font-size: 13px;
+  cursor: pointer; color: var(--tinta2); font-weight: 500; margin: 0; }
+.segmentado input { position: absolute; opacity: 0; pointer-events: none; }
+.segmentado label:hover { background: var(--acento-suave); color: var(--tinta); }
+.segmentado label:has(input:checked), .segmentado label:has(input:checked):hover {
+  background: var(--acento); color: #fff; }
+.segmentado label:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: -2px; }
+.segmentado.chico label { padding: 4px 9px; font-size: 12px; }
+
+/* Dropdowns de Dash 4 */
+.dash-dropdown { background: var(--superficie); color: var(--tinta); border-color: var(--borde); }
+.dash-dropdown-placeholder { color: var(--tinta2); }
+.dash-dropdown-content { background: var(--superficie); color: var(--tinta); }
+.selector-chico { min-width: 260px; font-size: 13px; }
+.filtros .dash-dropdown { font-size: 14px; }
+
+/* --- Pestañas ---------------------------------------------------------------------------- */
+.pestanas-padre { margin-bottom: 16px; }
+.pestanas { border-bottom: 1px solid var(--borde) !important; }
+.raiz .tab { background: transparent !important; border: none !important;
+  border-bottom: 2px solid transparent !important; color: var(--tinta2) !important;
+  padding: 10px 16px !important; font-weight: 550; font-size: 14px; }
+.raiz .tab--selected { color: var(--tinta) !important;
+  border-bottom: 2px solid var(--acento) !important; }
+
+/* --- Rejilla y tarjetas ------------------------------------------------------------------ */
+.rejilla { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;
+  padding-top: 16px; }
+.ancho-completo { grid-column: span 6; }
+.dos-tercios { grid-column: span 4; }
+.un-medio { grid-column: span 3; }
+.un-tercio { grid-column: span 2; }
+.filas-3 { grid-row: span 3; }
+@media (max-width: 1100px) {
+  .dos-tercios, .un-medio, .un-tercio { grid-column: span 6; }
+  .filas-3 { grid-row: auto; }
+}
+
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px;
+  padding: 16px 18px 12px; min-width: 0; }
+.tarjeta-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 2px; }
+.tarjeta h3 { font-size: 15px; font-weight: 620; margin: 0; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.kpi { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px;
+  padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; }
+.kpi-etiqueta { font-size: 13px; color: var(--tinta2); }
+.kpi-valor { font-size: 30px; font-weight: 620; letter-spacing: -0.01em; }
+.kpi-detalle { font-size: 12px; color: var(--tinta2); }
+
+.aviso { background: var(--aviso); border-left: 3px solid var(--aviso-borde); border-radius: 8px;
+  padding: 12px 16px; font-size: 14px; line-height: 1.5; }
+
+.ver-tabla { margin-top: 6px; font-size: 13px; }
+.ver-tabla summary { cursor: pointer; color: var(--tinta2); padding: 4px 0; }
+.tabla { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums;
+  font-size: 12.5px; }
+.tabla th, .tabla td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--borde); }
+.tabla th:first-child, .tabla td:first-child { text-align: left; }
+.tabla th { color: var(--tinta2); font-weight: 600; }
+.ver-tabla > div { max-height: 360px; overflow: auto; }
+
+.pie { margin-top: 28px; color: var(--tinta2); font-size: 12px; line-height: 1.5; }
+
+/* --- Simulador ---------------------------------------------------------------------------- */
+.columna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.formulario { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.campo > label { font-size: 12px; color: var(--tinta2); font-weight: 600; }
+.campos-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mas-opciones summary { cursor: pointer; color: var(--tinta2); font-size: 13px; margin-bottom: 10px; }
+.nota { margin: 0 4px; }
+.formulario .dash-dropdown { font-size: 14px; }
+.campo > .segmentado { align-self: flex-start; }
+.seccion { margin-top: 12px; padding-top: 18px; border-top: 1px solid rgba(46, 42, 38, 0.18); }
+.seccion h2 { font-size: 18px; font-weight: 620; margin: 0 0 4px; }
+.fuente-inferencia { margin: -4px 4px 0; font-size: 12px; color: var(--tinta2);
+  font-variant-numeric: tabular-nums; }
+.punto { color: var(--tinta2); }
+.punto.ok { color: #5f7f3a; }
+.punto.aviso-punto { color: #a0602d; }

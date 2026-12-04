@@ -1,8 +1,8 @@
 # Una imagen base y cuatro destinos:
 #   pipeline   trabajo de entrenamiento (descarga datos de INEGI, limpia, entrena). Opcional.
 #   api        sirve una versión publicada del modelo (artefactos/<MODELO_VERSION>).
-#   datos      etapa intermedia: descarga y limpia los datos para el dashboard.
-#   dashboard  cuaderno de EDA como aplicación interactiva (marimo).
+#   datos      etapa intermedia: descarga de INEGI y prepara los años del dashboard (tablero.years).
+#   dashboard  dashboard interactivo (Dash + Plotly) servido con gunicorn.
 # Ejemplo: docker build --target api --build-arg MODELO_VERSION=v1 -t cinturon-api:v1 .
 
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS base
@@ -59,18 +59,28 @@ ARG MODELO_VERSION=v1
 ARG DATOS_ESTRICTO=1
 ENV CINTURON_DATOS_ESTRICTO=${DATOS_ESTRICTO}
 COPY artefactos/${MODELO_VERSION}/version.json /app/version.json
-# Descarga, limpia y comprueba que el CSV sea el mismo con el que se entrenó la versión.
-RUN python -m cinturon.data --verificar-contra /app/version.json
+# Lee del ZIP cada año de config.yaml (tablero.years), uno a la vez, y comprueba que los años con
+# los que se entrenó la versión publicada no hayan cambiado.
+RUN python -m cinturon.tablero.datos --verificar-contra /app/version.json
 
-# --- Dashboard: cuaderno de marimo como aplicación interactiva ----------------------------------
+# --- Dashboard: Dash + Plotly ---------------------------------------------------------------------
 FROM base AS dashboard
+ARG MODELO_VERSION=v1
+ENV MODELO_VERSION=${MODELO_VERSION}
 USER root
 RUN uv sync --frozen --no-dev --no-editable --group dashboard
-COPY notebooks/01_eda.py ./notebooks/
-# El cuaderno guarda figuras en images/ y marimo escribe su estado junto al cuaderno.
-RUN mkdir -p images && chown app:app images notebooks
+# Modelos y reportes publicados (Simulador, crudo vs ajustado, pestaña "Modelo"), verificados
+# contra SHA256SUMS.
+COPY --chown=app:app artefactos/${MODELO_VERSION}/ /app/artefacto/
+RUN python -m cinturon.publicar --verificar /app/artefacto \
+    && rm -rf models reports \
+    && ln -s artefacto/modelos models \
+    && ln -s artefacto/reportes reports
 USER app
-# Solo los datos limpios; el ZIP original (131 MB) se queda en la etapa `datos`.
-COPY --from=datos --chown=app:app /app/data/processed /app/data/processed
+# Solo los parquet del dashboard; el ZIP original (131 MB) se queda en la etapa `datos`.
+COPY --from=datos --chown=app:app /app/data/tablero /app/data/tablero
 EXPOSE 2718
-CMD ["marimo", "run", "notebooks/01_eda.py", "--host", "0.0.0.0", "--port", "2718", "--headless"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:2718/', timeout=4)"]
+CMD ["gunicorn", "cinturon.tablero.app:server", "--bind", "0.0.0.0:2718", "--workers", "2", \
+     "--timeout", "60"]

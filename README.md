@@ -47,7 +47,7 @@ ROC-AUC 0.80 (gradient boosting). Death: PR-AUC 0.07 against a 0.0037 base rate,
 | 6. Evaluation | PR-AUC, ROC-AUC, Brier score, calibration curve, permutation importance, partial dependence, odds ratios with confidence intervals, A-vs-B comparison, Mantel-Haenszel and bounds for the seatbelt | `src/cinturon/train.py`, `src/cinturon/stats.py` → `reports/` |
 | 7. Versioning and promotion | A training run is promoted to a numbered version: models, reports, `version.json` (data hashes, git commit, library versions) and `SHA256SUMS` | `src/cinturon/publicar.py` → `artefactos/vN/` |
 | 8. Packaging | Docker images with the pinned model version built in. The build fails if an artifact file doesn't match its checksum, or if INEGI's data differs from the data the version was trained on | `Dockerfile`, `compose.yaml` |
-| 9. Serving | REST API (FastAPI) for predictions, model metadata and factor tables; interactive EDA dashboard | `src/cinturon/api.py`, `notebooks/01_eda.py` |
+| 9. Serving | REST API (FastAPI) for predictions, model metadata and factor tables; interactive dashboard (Dash + Plotly) with a year selector | `src/cinturon/api.py`, `src/cinturon/tablero/` |
 | 10. Reproducibility | Locked dependencies (`uv.lock`), fixed seed, data fingerprints, `git clone` + `docker compose up --build` | whole repository |
 | 11. Testing | Unit tests for leakage, statistics, API, publishing and data verification | `tests/` |
 
@@ -65,15 +65,16 @@ docker compose up --build
 - Dashboard: http://localhost:2718
 
 The API is built with the published model version `v1` (`artefactos/v1`); nothing is trained on
-startup. Building the dashboard downloads INEGI's data (a 131 MB ZIP, so it needs internet access)
-and checks that it is the same data `v1` was trained on. Stop with `docker compose down`.
+startup. Building the dashboard downloads INEGI's data (a 131 MB ZIP, so it needs internet access),
+prepares the years listed in `config.yaml` (`tablero.years`, 2015–2023 by default) and checks that
+the years `v1` was trained on (2023) are unchanged. Stop with `docker compose down`.
 
 ## Running with Docker
 
 | Service | What it does | Runs with |
 |---|---|---|
 | api | FastAPI inference service with the pinned model version | `docker compose up` |
-| dashboard | The EDA notebook as an interactive marimo app (code hidden) | `docker compose up` |
+| dashboard | Interactive dashboard (Dash + Plotly, served with gunicorn), see below | `docker compose up` |
 | pipeline | Training job: downloads and cleans the data, trains, then exits | `docker compose --profile train run --rm pipeline` |
 
 **Configuration** (environment variables, no code changes needed):
@@ -90,3 +91,32 @@ and checks that it is the same data `v1` was trained on. Stop with `docker compo
   seatbelt sensitivity table
 - `POST /predict`, `POST /predict/lote`: probability of driver injury and death for one or many
   accidents
+
+## Dashboard
+
+Five tabs. A filter row (year, outcome, state, zone, driver's sex) drives the descriptive charts:
+
+- **Panorama**: headline rates with 95 % confidence intervals, rate by accident type, a choropleth
+  of Mexico by state (rate, or share of unknown seatbelt) with a ranked dot plot beside it. Clicking
+  a state on the map filters the whole dashboard.
+- **Factores**: first, **crude vs adjusted**. The crude odds ratio of each factor is shown next to
+  the one adjusted by model A (logistic regression, 2023), which holds every other factor and the
+  state fixed. A "¿Qué pesa por sí solo?" chart ranks the factors with the clearest adjusted effect.
+  Below that: breath test (alcohol), driver age by sex, seatbelt, alcohol × seatbelt, number of
+  vehicles, hour × weekday, vehicle types.
+- **Cinturón y datos faltantes**: why the seatbelt effect is hard to measure. Shows the share of
+  "Se ignora" by state and by outcome, the seatbelt odds ratio for the selected year (crude,
+  Mantel-Haenszel, per well-recording state) and the sensitivity analysis of the published model.
+- **Tendencias**: 2015–2023 rates (national vs. the selected states, by accident type, seatbelt,
+  alcohol and age group) and the share of unrecorded seatbelt per year.
+- **Simulador**: describe an accident and get the probability that the driver is injured or killed,
+  compared with the national average. Every change sends the scenario and its variants in one request
+  to the API's `POST /predict/lote` (`CINTURON_API_URL`, set to `http://api:8000` in `compose.yaml`).
+  If the API doesn't answer it falls back to local inference with the same model files, and a status
+  line under the result says which one was used. A "what if" chart changes one factor at a time (seatbelt, alcohol, time of day, age, zone).
+  At the bottom, how well the model predicts: test metrics (PR-AUC against the base rate, ROC-AUC,
+  Brier) and permutation importance of the published 2023 version, which don't change with the year.
+
+Rates are crude (they don't adjust for other factors) and every chart has a "Ver tabla" table view.
+The years are descriptive only: the models stay trained on `data.years` (2023).
+

@@ -19,10 +19,13 @@ dependencies = [
 
 [dependency-groups]
 dashboard = [
-    "marimo>=0.26.0",
+    "dash>=2.18",
+    "plotly>=5.24",
+    "gunicorn>=23",
 ]
 dev = [
     {include-group = "dashboard"},
+    "marimo>=0.26.0",
     "pytest>=8",
     "ruff>=0.6",
     "httpx>=0.27",

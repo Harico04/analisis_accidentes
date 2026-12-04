@@ -1,6 +1,7 @@
 # Servicio (lo que corre `docker compose up --build`):
 #   api        -> http://localhost:8000/docs   versión publicada del modelo, fija en la imagen
-#   dashboard  -> http://localhost:2718        EDA interactivo; los datos se descargan de INEGI al construir
+#   dashboard  -> http://localhost:2718        Dash + Plotly; los años (config.yaml tablero.years) se
+#                                              descargan de INEGI al construir
 # Versión servida: MODELO_VERSION (por omisión v1, ver artefactos/).
 #
 # Entrenamiento (opcional, no corre con `up`):
@@ -30,6 +31,12 @@ services:
         <<: *version
         DATOS_ESTRICTO: ${DATOS_ESTRICTO:-1}
     image: cinturon-dashboard:${MODELO_VERSION:-v1}
+    environment:
+      # El Simulador manda sus escenarios a la API; si no responde, usa inferencia local.
+      CINTURON_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
     ports:
       - "2718:2718"
     restart: unless-stopped
