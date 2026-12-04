@@ -5,7 +5,7 @@
 **Question.** Which factors are associated with the driver being injured or killed in a car
 accident in Mexico?
 
-**Data.** INEGI's *Accidentes de Tránsito Terrestre en Zonas Urbanas y Suburbanas* (ATUS), 2023,
+**Data.** INEGI's *Accidentes de Tránsito Terrestre en Zonas Urbanas y Suburbanas* (ATUS),
 public open data. Each row is an accident, not a person.
 
 **Population.** Accidents with no motorcycle and no bicycle: 273,523 accidents. Motorcycle crashes
