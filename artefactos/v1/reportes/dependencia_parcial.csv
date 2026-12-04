@@ -1,0 +1,116 @@
+variable,nivel,prob_media,objetivo
+entidad,Nuevo León,0.018315977849800692,lesion_conductor
+entidad,Chihuahua,0.07047957017066556,lesion_conductor
+entidad,Sonora,0.04619174887741608,lesion_conductor
+entidad,México,0.04139675985872624,lesion_conductor
+entidad,Michoacán,0.05224957682638862,lesion_conductor
+entidad,Tamaulipas,0.07845211828550039,lesion_conductor
+entidad,Puebla,0.037072254541611296,lesion_conductor
+entidad,Jalisco,0.05769817893440932,lesion_conductor
+entidad,Guanajuato,0.07490880876391105,lesion_conductor
+entidad,Coahuila,0.08772023038047562,lesion_conductor
+entidad,Baja California,0.08115326241508394,lesion_conductor
+entidad,Durango,0.0903877638405925,lesion_conductor
+entidad,Querétaro,0.040228970684211066,lesion_conductor
+entidad,Veracruz,0.06572228876987153,lesion_conductor
+entidad,Morelos,0.04473398099225825,lesion_conductor
+entidad,Baja California Sur,0.07163723921217954,lesion_conductor
+entidad,Ciudad de México,0.12068916342441462,lesion_conductor
+entidad,Guerrero,0.07863616303483506,lesion_conductor
+entidad,San Luis Potosí,0.03508587652846163,lesion_conductor
+entidad,Colima,0.07057896576409335,lesion_conductor
+entidad,Sinaloa,0.18426346973288618,lesion_conductor
+entidad,Yucatán,0.17247342659710926,lesion_conductor
+entidad,Quintana Roo,0.12986193072129562,lesion_conductor
+entidad,Chiapas,0.06383375759549437,lesion_conductor
+entidad,Hidalgo,0.03752120977573172,lesion_conductor
+entidad,Oaxaca,0.06200684586809109,lesion_conductor
+entidad,Aguascalientes,0.09924244256956509,lesion_conductor
+entidad,Campeche,0.05204677230652403,lesion_conductor
+entidad,Tabasco,0.13637187991806113,lesion_conductor
+entidad,Zacatecas,0.12315707916997148,lesion_conductor
+entidad,Nayarit,0.06296419768495419,lesion_conductor
+entidad,Tlaxcala,0.03214130628372813,lesion_conductor
+TIPACCID,Colisión con vehículo automotor,0.05322516632675157,lesion_conductor
+TIPACCID,Colisión con objeto fijo,0.06752177739528172,lesion_conductor
+TIPACCID,Colisión con peatón (atropellamiento),0.01665314438049015,lesion_conductor
+TIPACCID,Salida del camino,0.10290089138346098,lesion_conductor
+TIPACCID,Volcadura,0.22790881441713795,lesion_conductor
+TIPACCID,Otro,0.06263392376477561,lesion_conductor
+TIPACCID,Colisión con animal,0.07557168786324402,lesion_conductor
+TIPACCID,Caída de pasajero,0.01330772665921495,lesion_conductor
+TIPACCID,Colisión con ferrocarril,0.12240403721257326,lesion_conductor
+TIPACCID,Incendio,0.028311054109570067,lesion_conductor
+CINTURON,Se ignora,0.0550936173992872,lesion_conductor
+CINTURON,Sí,0.061130375512290246,lesion_conductor
+CINTURON,No,0.07229343143870907,lesion_conductor
+zona,Urbana: Accidente en intersección,0.05317459733890791,lesion_conductor
+zona,Urbana: Accidente en no intersección,0.05154697563428208,lesion_conductor
+zona,Suburbana: Accidente en carretera estatal,0.10842398840283551,lesion_conductor
+zona,Suburbana: Accidentes en otro camino,0.10230506392213615,lesion_conductor
+zona,Suburbana: Accidente en camino rural,0.08930577006803557,lesion_conductor
+hay_camioneta,0,0.057343548767286076,lesion_conductor
+hay_camioneta,1,0.05931758331766932,lesion_conductor
+mes,09,0.05624402988732894,lesion_conductor
+mes,03,0.06269066117302802,lesion_conductor
+mes,01,0.06267433417684228,lesion_conductor
+mes,11,0.05473249300171706,lesion_conductor
+mes,12,0.05380256337469027,lesion_conductor
+mes,07,0.05581964411793244,lesion_conductor
+mes,06,0.05994405410389798,lesion_conductor
+mes,05,0.05775206392114912,lesion_conductor
+mes,04,0.061420711865443824,lesion_conductor
+mes,08,0.05586768733841029,lesion_conductor
+mes,02,0.059591030628497126,lesion_conductor
+mes,10,0.05560043424477597,lesion_conductor
+tipo_grupo,Colisión con vehículo automotor,0.0023590713645408705,muerte_conductor
+tipo_grupo,Colisión con objeto fijo,0.005773331672561139,muerte_conductor
+tipo_grupo,Colisión con peatón (atropellamiento),0.0007929056260019375,muerte_conductor
+tipo_grupo,Salida del camino,0.011690357574787482,muerte_conductor
+tipo_grupo,Volcadura,0.03228453229384121,muerte_conductor
+tipo_grupo,Otro,0.005840417046305939,muerte_conductor
+entidad,Nuevo León,0.0015345897435857217,muerte_conductor
+entidad,Chihuahua,0.004347082228859211,muerte_conductor
+entidad,Sonora,0.00565047464186293,muerte_conductor
+entidad,México,0.005087427742063809,muerte_conductor
+entidad,Tamaulipas,0.004172753461189187,muerte_conductor
+entidad,Baja California,0.0027725777262728336,muerte_conductor
+entidad,Jalisco,0.003630910263106526,muerte_conductor
+entidad,Michoacán,0.004132405710601935,muerte_conductor
+entidad,Guanajuato,0.002433790427559855,muerte_conductor
+entidad,Durango,0.0038431742093858793,muerte_conductor
+entidad,Puebla,0.004484202225853435,muerte_conductor
+entidad,Coahuila,0.005315353964113351,muerte_conductor
+entidad,Veracruz,0.0025722152475540867,muerte_conductor
+entidad,Querétaro,0.004058283654481037,muerte_conductor
+entidad,Guerrero,0.003859123305075645,muerte_conductor
+entidad,San Luis Potosí,0.006646522784125125,muerte_conductor
+entidad,Baja California Sur,0.0016995387553881778,muerte_conductor
+entidad,Morelos,0.0024143198531960406,muerte_conductor
+entidad,Colima,0.002657277119043395,muerte_conductor
+entidad,Ciudad de México,0.016026332401522837,muerte_conductor
+entidad,Sinaloa,0.009378617865377753,muerte_conductor
+entidad,Hidalgo,0.004281723784779723,muerte_conductor
+entidad,Quintana Roo,0.003727384048381075,muerte_conductor
+entidad,Yucatán,0.0009971529011291935,muerte_conductor
+entidad,Oaxaca,0.002822132140288887,muerte_conductor
+entidad,Chiapas,0.006775249640376202,muerte_conductor
+entidad,Campeche,0.00224276171623101,muerte_conductor
+entidad,Aguascalientes,0.004851660326084955,muerte_conductor
+entidad,Zacatecas,0.011397765683664822,muerte_conductor
+entidad,Tabasco,0.003054856774549333,muerte_conductor
+entidad,Nayarit,0.005022100423308824,muerte_conductor
+entidad,Tlaxcala,0.0047278214699967725,muerte_conductor
+ALIENTO,No,0.002788526951918096,muerte_conductor
+ALIENTO,Se ignora,0.01099284990028326,muerte_conductor
+ALIENTO,Sí,0.0038184296445212596,muerte_conductor
+CINTURON,Se ignora,0.003058108593591328,muerte_conductor
+CINTURON,Sí,0.007771818850687557,muerte_conductor
+CINTURON,No,0.00870171404226445,muerte_conductor
+zona_grupo,Urbana,0.0022054970001976655,muerte_conductor
+zona_grupo,Carretera estatal,0.00884256882696186,muerte_conductor
+zona_grupo,Camino rural u otro,0.011271827489705462,muerte_conductor
+edad_grupo,25-54,0.003064062792873852,muerte_conductor
+edad_grupo,Sin dato,0.006626198412524363,muerte_conductor
+edad_grupo,<25,0.0031539541343072568,muerte_conductor
+edad_grupo,55+,0.00385638455221994,muerte_conductor

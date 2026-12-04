@@ -1,0 +1,56 @@
+# Servicio (lo que corre `docker compose up --build`):
+#   api        -> http://localhost:8000/docs   versión publicada del modelo, fija en la imagen
+#   dashboard  -> http://localhost:2718        EDA interactivo; los datos se descargan de INEGI al construir
+# Versión servida: MODELO_VERSION (por omisión v1, ver artefactos/).
+#
+# Entrenamiento (opcional, no corre con `up`):
+#   docker compose --profile train run --rm pipeline
+#   docker compose --profile train run --rm pipeline python -m cinturon.publicar v2
+
+x-version: &version
+  MODELO_VERSION: ${MODELO_VERSION:-v1}
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+      args:
+        <<: *version
+    image: cinturon-api:${MODELO_VERSION:-v1}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+      args:
+        <<: *version
+        DATOS_ESTRICTO: ${DATOS_ESTRICTO:-1}
+    image: cinturon-dashboard:${MODELO_VERSION:-v1}
+    ports:
+      - "2718:2718"
+    restart: unless-stopped
+
+  pipeline:
+    profiles: ["train"]
+    build:
+      context: .
+      target: pipeline
+    image: cinturon-pipeline
+    environment:
+      CINTURON_FORZAR: "${CINTURON_FORZAR:-0}"
+    volumes:
+      - datos:/app/data
+      - modelos:/app/models
+      - reportes:/app/reports
+      # Para publicar desde el contenedor (escribe como UID 1000).
+      - ./artefactos:/app/artefactos
+    restart: "no"
+
+volumes:
+  datos:
+  modelos:
+  reportes:

@@ -55,6 +55,8 @@ def _(Path, mcolors, mo, os, pd, plt):
     os.environ["CINTURON_ROOT"] = str(_root)
 
     from cinturon.config import load_config
+    from cinturon.features import ESTADOS_BUEN_REGISTRO
+    from cinturon.stats import or_crudo, sensibilidad_cinturon
 
     cfg = load_config(_root / "config.yaml")
     IMG = _root / "images"
@@ -74,7 +76,18 @@ def _(Path, mcolors, mo, os, pd, plt):
         "axes.axisbelow": True, "xtick.color": TXT2, "ytick.color": TXT2, "legend.frameon": False,
     })
     pd.set_option("display.max_columns", 60)
-    return AZUL, IMG, NARANJA, SEQ, TXT, TXT2, cfg
+    return (
+        AZUL,
+        ESTADOS_BUEN_REGISTRO,
+        IMG,
+        NARANJA,
+        SEQ,
+        TXT,
+        TXT2,
+        cfg,
+        or_crudo,
+        sensibilidad_cinturon,
+    )
 
 
 @app.cell(hide_code=True)
@@ -298,10 +311,15 @@ def _(mo):
     mo.md(r"""
     En **todos** los accidentes, no usar cinturón parece duplicar la lesión del conductor (20.9 % vs
     9.6 %), pero casi toda esa diferencia viene de las motocicletas (los motociclistas se registran como
-    "No" usa cinturón). En la población auto la brecha se reduce a **7.3 % vs 6.2 %** en lesión y
-    **0.58 % vs 0.44 %** en muerte: va en la dirección esperada, pero es pequeña y los intervalos de
-    muerte se traslapan. El efecto crudo del cinturón **no** es de los factores dominantes; el modelo
-    tendrá que estimarlo controlando por tipo de accidente, zona y alcohol.
+    "No" usa cinturón). En la población auto la brecha cruda es de **7.3 % vs 6.2 %** en lesión y
+    **0.58 % vs 0.44 %** en muerte.
+
+    Esta brecha pequeña **no** significa que el cinturón sea un factor débil: tres cuartas partes de
+    los registros dicen "Se ignora", y quién queda registrado depende del estado y del desenlace
+    (secciones 4.2 y 4.3). Al juntar estados con prácticas de registro distintas, el efecto se
+    diluye. En el subconjunto con cinturón registrado, comparando **dentro de cada estado** y
+    ajustando por tipo de accidente, zona y alcohol, no usar cinturón se asocia con más lesión y más
+    muerte del conductor (sección 4.3).
 
     ### 4.2 "Se ignora" depende del estado (sesgo de registro)
     """)
@@ -356,6 +374,177 @@ def _(mo):
     * Incluir la entidad (o un indicador de calidad de registro) para que el efecto del cinturón no
       absorba diferencias entre fuentes informantes.
     * Como análisis de sensibilidad, estimar el efecto del cinturón solo con registros "Sí"/"No".
+
+    ### 4.3 El faltante no es aleatorio; el efecto dentro de cada estado
+
+    Primero: ¿el registro del cinturón depende del **desenlace**? Si así fuera, el subconjunto
+    registrado no es una muestra aleatoria y las probabilidades estimadas con él están sesgadas.
+    """)
+
+
+@app.cell
+def _(auto, np):
+    _desenlace = np.select([auto["muerte_conductor"] == 1, auto["lesion_conductor"] == 1],
+                           ["Muerto", "Herido (no muerto)"], "Ileso")
+    (auto.assign(desenlace=_desenlace, se_ignora=auto["CINTURON"].eq("Se ignora"))
+         .groupby("desenlace")["se_ignora"].agg(pct_se_ignora="mean", n="size")
+         .sort_values("pct_se_ignora").round(3))
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Sí depende: al conductor muerto o herido se le registra el cinturón más a menudo (66 % y 71 %
+    "Se ignora") que al ileso (75 %). Por eso no se imputa "Se ignora". Si la selección depende solo
+    del desenlace, las **razones de momios** (OR) estimadas con los registros Sí/No siguen siendo
+    válidas, igual que en un estudio de casos y controles; las probabilidades, no.
+
+    Como el registro también cambia mucho entre estados, el efecto se mide **dentro** de cada estado:
+    """)
+
+
+@app.cell
+def _(ENTIDADES, auto, or_crudo, pd):
+    _filas = []
+    for _clave, _sub in auto.groupby("ID_ENTIDAD"):
+        _reg = _sub[_sub["CINTURON"].isin(["Sí", "No"])]
+        _no, _si = _reg[_reg["CINTURON"] == "No"], _reg[_reg["CINTURON"] == "Sí"]
+        _or = (or_crudo(_reg, _reg["CINTURON"].eq("No"), "lesion_conductor")
+               if len(_no) and len(_si) else {"or": float("nan"), "li": float("nan"),
+                                               "ls": float("nan")})
+        _filas.append({
+            "entidad": ENTIDADES[_clave],
+            "pct_registrado": 1 - _sub["CINTURON"].eq("Se ignora").mean(),
+            "n_registrado": len(_reg),
+            "pct_no_usa": len(_no) / max(len(_reg), 1),
+            "lesion_no": _no["lesion_conductor"].mean(),
+            "lesion_si": _si["lesion_conductor"].mean(),
+            "OR_lesion": _or["or"], "OR_li": _or["li"], "OR_ls": _or["ls"],
+        })
+    cinturon_entidad = (pd.DataFrame(_filas).set_index("entidad")
+                          .sort_values("pct_registrado", ascending=False))
+    cinturon_entidad.round(3)
+    return (cinturon_entidad,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    El OR por estado varía mucho, incluso entre los que mejor registran: en Ciudad de México la lesión
+    es 16.7 % sin cinturón vs 1.8 % con él, en Yucatán 35.6 % vs 20.0 %, en Veracruz no hay diferencia
+    y en **Puebla la relación se invierte** (2.3 % vs 6.7 %). Esa heterogeneidad sugiere que, además
+    de cuánto se registra, cambia **qué** se registra como "No" en cada fuente.
+
+    Tabla de sensibilidad del OR de "No usa cinturón" frente a "Sí":
+
+    * **Registrado (crudo):** solo filas Sí/No, todos los estados juntos.
+    * **Registrado (MH por entidad):** OR de Mantel-Haenszel, compara solo dentro de cada estado.
+    * **Estados con buen registro (MH):** CDMX, Puebla, Veracruz y Yucatán.
+    * **Cotas:** todo "Se ignora" pasa a "Sí" o todo pasa a "No". Son los extremos posibles si
+      no se supone nada sobre el faltante.
+    """)
+
+
+@app.cell
+def _(ESTADOS_BUEN_REGISTRO, IMG, NARANJA, AZUL, TXT2, auto, np, pd, plt,
+      sensibilidad_cinturon):
+    sensibilidad = pd.concat(
+        {_y: sensibilidad_cinturon(auto, _y, buen_registro=ESTADOS_BUEN_REGISTRO)
+         for _y in ["lesion_conductor", "muerte_conductor"]},
+        names=["objetivo", "estimacion"],
+    )
+    _fig, _axes = plt.subplots(1, 2, figsize=(13, 3.6), sharey=True)
+    for _ax, (_y, _color) in zip(_axes, [("lesion_conductor", AZUL), ("muerte_conductor", NARANJA)]):
+        _t = sensibilidad.loc[_y].iloc[::-1]
+        _pos = np.arange(len(_t))
+        _ax.errorbar(_t["or"], _pos, xerr=[_t["or"] - _t["li"], _t["ls"] - _t["or"]],
+                     fmt="o", color=_color, ecolor=_color, capsize=3)
+        _ax.axvline(1, color=TXT2, lw=1, ls="--")
+        _ax.set_xscale("log")
+        _ticks = [t for t in [0.5, 0.75, 1, 1.5, 2, 3, 5, 10, 20]
+                  if _t["li"].min() * 0.9 <= t <= _t["ls"].max() * 1.1]
+        _ax.set_xticks(_ticks, [f"{t:g}" for t in _ticks])
+        _ax.xaxis.set_minor_formatter(plt.NullFormatter())
+        _ax.set_yticks(_pos, _t.index)
+        _ax.set_xlabel("OR de no usar cinturón (escala log, IC 95 %)")
+        _ax.set_title(_y, loc="left")
+        _ax.grid(axis="y", visible=False)
+        for _p, (_o, _e) in enumerate(zip(_t["or"], _t["eventos"])):
+            _ax.annotate(f"{_o:.2f}  ({int(_e):,} ev.)", (_o, _p), textcoords="offset points",
+                         xytext=(0, 7), ha="center", fontsize=8, color=TXT2)
+    _fig.tight_layout()
+    _fig.savefig(IMG / "eda_sensibilidad_cinturon.png")
+    _fig
+    return (sensibilidad,)
+
+
+@app.cell
+def _(sensibilidad):
+    sensibilidad.round(3)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Lectura.**
+
+    * **Lesión:** con el cinturón registrado, no usarlo se asocia con más lesión. El OR crudo es
+      1.19 y dentro de cada estado (MH) es 1.17 (1.09–1.25). En los cuatro estados con buen
+      registro sube a 1.57 (1.34–1.83). El modelo B, que además ajusta por tipo de accidente, zona,
+      alcohol, edad, sexo, hora y vehículos, da **OR ≈ 1.34 (1.24–1.45)**.
+      Comparar 17.6 % frente a 6.8 % juntando esos cuatro estados exagera el efecto (OR crudo ≈ 2.9),
+      porque mezcla estados con tasas base y proporciones de "No" muy distintas.
+    * **Muerte:** solo 346 muertes con cinturón registrado. El OR dentro de cada estado, sin ajustar,
+      es ≈ 1.0. Ajustado en el modelo B es **≈ 1.6 (1.27–2.07)**. En los estados con buen registro
+      hay solo 31 muertes (OR 5.0, IC muy amplio).
+    * **Cotas:** según cómo se asigne "Se ignora", el OR va de 0.93 a 1.32 (lesión) y de 0.83 a 1.68
+      (muerte). Sin supuestos sobre el faltante, los datos nacionales **no** determinan el signo. La
+      conclusión depende del supuesto (selección por desenlace dentro de cada estado) que justifica
+      el modelo B.
+
+    ### 4.4 Subconjunto con cinturón registrado vs datos completos
+
+    ¿Se parecen los accidentes con cinturón registrado al total? Diferencia estandarizada (DE) de la
+    proporción de cada categoría; |DE| > 0.1 se considera un desbalance relevante.
+    """)
+
+
+@app.cell
+def _(auto_f, np, pd):
+    _reg = auto_f[auto_f["CINTURON"].isin(["Sí", "No"])]
+    _filas = []
+    for _var in ["TIPACCID", "zona", "ALIENTO", "n_vehiculos_cat", "franja_horaria", "entidad"]:
+        _p_tot = auto_f[_var].astype("string").value_counts(normalize=True)
+        _p_reg = _reg[_var].astype("string").value_counts(normalize=True)
+        for _nivel in _p_tot.index:
+            _a, _b = _p_reg.get(_nivel, 0.0), _p_tot[_nivel]
+            _de = (_a - _b) / np.sqrt((_a * (1 - _a) + _b * (1 - _b)) / 2)
+            _filas.append({"variable": _var, "nivel": _nivel, "pct_completo": _b,
+                           "pct_registrado": _a, "DE": _de})
+    comparacion_registro = pd.DataFrame(_filas)
+    _resumen = pd.DataFrame({
+        "n": [len(auto_f), len(_reg)],
+        "pct_lesion": [auto_f["lesion_conductor"].mean(), _reg["lesion_conductor"].mean()],
+        "pct_muerte": [auto_f["muerte_conductor"].mean(), _reg["muerte_conductor"].mean()],
+    }, index=["Datos completos", "Cinturón registrado"])
+    _resumen.round(4)
+    return (comparacion_registro,)
+
+
+@app.cell
+def _(comparacion_registro):
+    (comparacion_registro[comparacion_registro["DE"].abs() > 0.1]
+        .sort_values("DE", key=abs, ascending=False).round(3))
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    El subconjunto registrado (68,681 accidentes; 4,601 lesionados y 346 muertos) **no** representa
+    a todo el país: Nuevo León aporta el 31 % de las filas, y la mezcla de estados, zonas y aliento
+    cambia. Por eso el modelo B incluye efectos fijos por estado, y sus probabilidades se recalibran
+    a la tasa base de los datos completos. El modelo A (todos los datos, "Se ignora" como categoría)
+    estima los demás factores.
     """)
 
 
@@ -633,18 +822,25 @@ def _(mo):
     | Alcohol | Aliento alcohólico "Sí" 13 % lesión vs 4.8 % "No" |
     | Hora | Madrugada (0–5 h) 9.8 % / 0.84 %, el doble que por la tarde |
     | Entidad | Muy alta asociación, pero en buena parte refleja diferencias de registro |
-    | Cinturón, sexo, edad, superficie | Asociación débil a nivel univariado |
+    | Cinturón | Brecha cruda nacional pequeña (7.3 % vs 6.2 %) porque el faltante la diluye. Con el cinturón registrado y comparando dentro de cada estado, no usarlo se asocia con más lesión (OR MH 1.17; ajustado 1.34) y más muerte (ajustado ≈ 1.6). El efecto varía mucho entre estados (§4.3) |
+    | Sexo, edad, superficie | Asociación débil a nivel univariado |
 
     **Precauciones (posible fuga o causalidad inversa):**
 
     * `ALIENTO = "Se ignora"` tiene **mayor** mortalidad (0.80 %) que "Sí" (0.69 %): probablemente
       porque a un conductor muerto o herido grave no se le hace la prueba. En ese caso el valor de
-      la variable es en parte **consecuencia** del desenlace. Igual puede pasar con `CINTURON`.
-      Hay que discutirlo y hacer un análisis de sensibilidad sin "Se ignora".
+      la variable es en parte **consecuencia** del desenlace.
+    * Con `CINTURON` pasa lo mismo: "Se ignora" (75 % en la población auto) depende de la entidad
+      (32 %–96 %) **y** del desenlace (§4.3). No se imputa. Por eso hay **dos modelos**:
+      * **Modelo A**, con todos los datos: "Se ignora" es una categoría más en `CINTURON` y
+        `ALIENTO`, y la entidad entra como efecto fijo. Estima los demás factores.
+      * **Modelo B**, solo con el cinturón registrado (Sí/No) y efectos fijos por entidad. Estima
+        el efecto del cinturón. Sus OR son válidos si la selección depende del desenlace; sus
+        probabilidades se recalibran a la tasa base.
+      * Comprobaciones: comparar los coeficientes comunes de A y B, repetir B en los estados con
+        buen registro, OR de Mantel-Haenszel por estado y cotas Sí/No.
     * `CINTURON`, `SEXO`, `ID_EDAD` y `ALIENTO` describen al conductor *presunto responsable*, no
       necesariamente al lesionado.
-    * "Se ignora" en `CINTURON` (75 % en la población auto) depende de la entidad (32 %–96 %): se
-      mantiene como categoría y se controla por entidad.
 
     **Variables propuestas:** `TIPACCID`, `zona` (URBANA/SUBURBANA), `n_vehiculos`, indicadores por
     tipo de vehículo, `CAUSAACCI`, `CAPAROD`, `SEXO`, `ALIENTO`, `CINTURON`, edad (+ indicador de

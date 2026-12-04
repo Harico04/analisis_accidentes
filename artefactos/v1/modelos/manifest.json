@@ -1,0 +1,180 @@
+{
+  "modelos": {
+    "A_lesion_conductor_logistica": {
+      "archivo": "A_lesion_conductor_logistica.joblib",
+      "modelo": "A",
+      "objetivo": "lesion_conductor",
+      "metodo": "logistica",
+      "categoricas": [
+        "TIPACCID",
+        "CAUSAACCI",
+        "CAPAROD",
+        "zona",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "grupo_edad",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_cat",
+        "mes",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_automovil",
+        "hay_campasaj",
+        "hay_microbus",
+        "hay_pascamion",
+        "hay_omnibus",
+        "hay_camioneta",
+        "hay_camion",
+        "hay_tractor",
+        "hay_otro_vehiculo"
+      ]
+    },
+    "A_lesion_conductor_hgb": {
+      "archivo": "A_lesion_conductor_hgb.joblib",
+      "modelo": "A",
+      "objetivo": "lesion_conductor",
+      "metodo": "hgb",
+      "categoricas": [
+        "TIPACCID",
+        "CAUSAACCI",
+        "CAPAROD",
+        "zona",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "grupo_edad",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_cat",
+        "mes",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_automovil",
+        "hay_campasaj",
+        "hay_microbus",
+        "hay_pascamion",
+        "hay_omnibus",
+        "hay_camioneta",
+        "hay_camion",
+        "hay_tractor",
+        "hay_otro_vehiculo"
+      ]
+    },
+    "B_lesion_conductor_logistica": {
+      "archivo": "B_lesion_conductor_logistica.joblib",
+      "modelo": "B",
+      "objetivo": "lesion_conductor",
+      "metodo": "logistica recalibrada",
+      "categoricas": [
+        "TIPACCID",
+        "CAUSAACCI",
+        "CAPAROD",
+        "zona",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "grupo_edad",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_cat",
+        "mes",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_automovil",
+        "hay_campasaj",
+        "hay_microbus",
+        "hay_pascamion",
+        "hay_omnibus",
+        "hay_camioneta",
+        "hay_camion",
+        "hay_tractor",
+        "hay_otro_vehiculo"
+      ]
+    },
+    "A_muerte_conductor_logistica": {
+      "archivo": "A_muerte_conductor_logistica.joblib",
+      "modelo": "A",
+      "objetivo": "muerte_conductor",
+      "metodo": "logistica",
+      "categoricas": [
+        "tipo_grupo",
+        "zona_grupo",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "edad_grupo",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_grupo",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_pesado"
+      ]
+    },
+    "A_muerte_conductor_hgb": {
+      "archivo": "A_muerte_conductor_hgb.joblib",
+      "modelo": "A",
+      "objetivo": "muerte_conductor",
+      "metodo": "hgb",
+      "categoricas": [
+        "tipo_grupo",
+        "zona_grupo",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "edad_grupo",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_grupo",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_pesado"
+      ]
+    },
+    "B_muerte_conductor_logistica": {
+      "archivo": "B_muerte_conductor_logistica.joblib",
+      "modelo": "B",
+      "objetivo": "muerte_conductor",
+      "metodo": "logistica recalibrada",
+      "categoricas": [
+        "tipo_grupo",
+        "zona_grupo",
+        "SEXO",
+        "ALIENTO",
+        "CINTURON",
+        "edad_grupo",
+        "franja_horaria",
+        "fin_de_semana",
+        "n_vehiculos_grupo",
+        "entidad"
+      ],
+      "numericas": [
+        "hay_pesado"
+      ]
+    }
+  },
+  "servidos": {
+    "lesion_conductor": "A_lesion_conductor_hgb",
+    "muerte_conductor": "A_muerte_conductor_logistica"
+  },
+  "entrenado": "2026-12-04T00:46:43+00:00",
+  "sklearn": "1.9.1",
+  "datos": {
+    "source": "https://www.inegi.org.mx/contenidos/programas/accidentes/datosabiertos/atus_anual_csv.zip",
+    "sha256": "61d8d43f45aeb18bb86c9206e5fdefbc5e66621d38b84ce94f3f3f1aef75dc67",
+    "years": [
+      2023
+    ],
+    "rows": 344753
+  },
+  "n_poblacion": 273523,
+  "n_cinturon_registrado": 68681,
+  "version": "v1"
+}

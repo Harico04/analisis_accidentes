@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "publicado": "2026-12-04T01:53:50+00:00",
+  "entrenado": "2026-12-04T00:46:43+00:00",
+  "git_commit": "1e8b05dd88d732f61e9c06f56342267fe9b21f57",
+  "git_cambios_sin_commit": true,
+  "datos": {
+    "fuente": "https://www.inegi.org.mx/contenidos/programas/accidentes/datosabiertos/atus_anual_csv.zip",
+    "anios": [
+      2023
+    ],
+    "filas": 344753,
+    "sha256_zip": "61d8d43f45aeb18bb86c9206e5fdefbc5e66621d38b84ce94f3f3f1aef75dc67"
+  },
+  "sha256_csv": {
+    "2023": "25b8f299aeec498b69a20a43f6ba7d03364add1329fbe06c9968103c5de016f1"
+  },
+  "sklearn": "1.9.1",
+  "servidos": {
+    "lesion_conductor": "A_lesion_conductor_hgb",
+    "muerte_conductor": "A_muerte_conductor_logistica"
+  }
+}
