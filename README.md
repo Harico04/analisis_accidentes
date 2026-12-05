@@ -1,6 +1,6 @@
 # Driver injury and death in car accidents (INEGI ATUS 2023)
 
-**Medium article:** _link pending publication_
+**Medium article:** https://medium.com/@faustomedina004/qu%C3%A9-hace-que-un-conductor-salga-herido-95f3da87fbd8?postPublishedType=repub
 
 ## Project overview
 
